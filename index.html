@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年末調整アシスタント</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        header {
+            text-align: center;
+            border-bottom: 1px solid #eef2f5;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.2em;
+            color: #2c3e50;
+            margin: 0;
+        }
+        header p {
+            font-size: 1.1em;
+            color: #7f8c8d;
+        }
+        nav {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            z-index: 100;
+            padding: 15px 0;
+            border-bottom: 1px solid #eef2f5;
+            margin-bottom: 30px;
+        }
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        nav ul li a {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #3498db;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        nav ul li a:hover, nav ul li a.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        h2 {
+            font-size: 1.8em;
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+        h3 {
+            font-size: 1.4em;
+            color: #34495e;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            background-color: #f9f9f9;
+            border: 1px solid #eef2f5;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+        }
+        .checklist li::before {
+            content: '✓';
+            color: #2ecc71;
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+        .faq-item {
+            margin-bottom: 15px;
+            border: 1px solid #eef2f5;
+            border-radius: 5px;
+        }
+        .faq-question {
+            background-color: #f9f9f9;
+            padding: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            position: relative;
+        }
+        .faq-question::after {
+            content: '+';
+            position: absolute;
+            right: 20px;
+            font-size: 1.5em;
+            color: #3498db;
+            transition: transform 0.3s;
+        }
+        .faq-answer {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+        }
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+        .faq-item.active .faq-answer {
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .step-flow {
+            display: flex;
+            justify-content: space-between;
+            list-style: none;
+            padding: 0;
+            margin: 30px 0;
+        }
+        .step-flow li {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        .step-flow li:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            color: #bdc3c7;
+        }
+        .step-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eef2f5;
+            color: #95a5a6;
+        }
+
+        /* Wizard Styles */
+        .wizard-container {
+            background-color: #f9f9f9;
+            border: 1px solid #eef2f5;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+        }
+        .wizard-btn, .wizard-btn-secondary {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px;
+        }
+        .wizard-btn:hover {
+            background-color: #2980b9;
+        }
+        .wizard-btn-secondary {
+            background-color: #95a5a6;
+        }
+        .wizard-btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        .wizard-question {
+            margin-bottom: 20px;
+        }
+        .wizard-question p {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .wizard-answers button {
+            margin: 0 10px;
+        }
+        .hidden {
+            display: none;
+        }
+        #result-list {
+            list-style-position: inside;
+            text-align: left;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        #result-list li {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        /* Income Wall Diagram Styles */
+        .income-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .income-box {
+            border: 2px solid #3498db;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-align: center;
+            background-color: #ecf0f1;
+        }
+        .income-box .label {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .income-box .amount {
+            font-size: 1.2em;
+            color: #e67e22;
+        }
+        .income-arrow {
+            font-size: 2em;
+            color: #7f8c8d;
+            margin: 0 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>年末調整アシスタント 2025</h1>
+            <p>社員向け申告書作成ガイド（令和7年分）</p>
+        </header>
+
+        <nav id="navbar">
+            <ul>
+                <li><a href="#overview">概要</a></li>
+                <li><a href="#revisions">2025年の改正点</a></li>
+                <li><a href="#documents">必要書類</a></li>
+                <li><a href="#wizard">かんたん診断</a></li>
+                <li><a href="#forms">申告書の書き方</a></li>
+                <li><a href="#faq">よくある質問</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="overview" class="section">
+                <h2>1. 年末調整の概要</h2>
+                <p>年末調整とは、毎月の給与や賞与から天引きされた所得税（源泉徴収税額）と、年間の総所得に対して納めるべき所得税額の差額を精算する手続きです。</p>
+                <p>多くの場合、源泉徴収税額は少し多めに設定されているため、年末調整を行うことで差額が「還付金」として戻ってきます。逆に、不足している場合は追加で徴収されます。</p>
+                <p>各種控除（扶養家族、生命保険料など）を正しく申告することで、納める税金が少なくなるため、非常に重要な手続きです。</p>
+            </section>
+
+            <section id="revisions" class="section">
+                <h2>2. 【重要】2025年（令和7年）の主な改正点</h2>
+                <p>2025年の年末調整は、個人の税負担を軽減するための重要な変更が多数あります。2024年に実施された「定額減税」は終了し、新しい控除制度が始まります。</p>
+                <p style="font-weight: bold;"><a href="https://www.nta.go.jp/publication/pamph/gensen/nencho2025/pdf/102.pdf" target="_blank" rel="noopener noreferrer">国税庁の解説PDFで直接確認する</a></p>
+                
+                <h3>1. 基礎控除の大幅な引き上げ</h3>
+                <p>納税者本人の合計所得金額に応じて適用される基礎控除が、最大48万円から<b>最大95万円</b>に引き上げられます。例えば、合計所得132万円以下の場合、控除額は95万円となります。</p>
+
+                <h3>2. 扶養控除の所得要件の緩和</h3>
+                <p>配偶者や親族を扶養に入れる際の所得要件が、合計所得金額48万円以下から<b>58万円以下</b>に緩和されます。これにより、控除の対象となる方の範囲が広がります。</p>
+
+                <h3>3. 給与所得控除の引き上げ</h3>
+                <p>給与所得者が受けられる給与所得控除の最低額が、55万円から<b>65万円</b>に引き上げられます。これにより、特に給与収入が少ない方の税負担が軽減されます。</p>
+                <p>※この結果、扶養に入れるパート収入の上限（いわゆる「年収の壁」）は、58万円＋65万円＝<b>123万円</b>に変わります。</p>
+
+                <h3>4. 特定親族特別控除の新設</h3>
+                <p>19歳以上23歳未満の扶養親族がいる場合、一人あたり最大で<b>63万円</b>の所得控除が受けられる新しい制度が始まります。大学生などのお子様がいる場合に大きく影響します。</p>
+            </section>
+
+            <section id="documents" class="section">
+                <h2>3. 必要書類チェックリスト</h2>
+                <p>申告書を記入する前に、以下の書類が手元にあるか確認しましょう。</p>
+                <ul class="checklist">
+                    <li><b>全員必須：</b>勤務先から配布される年末調整の申告書（令和7年分）</li>
+                    <li><b>保険料控除を受ける場合：</b>生命保険料・地震保険料の控除証明書（ハガキ等）</li>
+                    <li><b>社会保険料控除を受ける場合：</b>国民年金保険料・国民健康保険料の支払証明書</li>
+                    <li><b>住宅ローン控除を受ける場合（2年目以降）：</b>住宅借入金等特別控除申告書 兼 証明書、金融機関発行の残高証明書</li>
+                </ul>
+            </section>
+
+            <section id="wizard" class="section">
+                <h2>4. かんたん必要書類診断</h2>
+                <div class="wizard-container">
+                    <div id="wizard-start">
+                        <p>いくつかの簡単な質問に答えるだけで、あなたに必要な申告書と記入箇所が分かります。</p>
+                        <button id="start-wizard-btn" class="wizard-btn">診断をはじめる</button>
+                    </div>
+                    <div id="wizard-questions" class="hidden"></div>
+                    <div id="wizard-result" class="hidden">
+                        <h3>診断結果</h3>
+                        <p>あなたの状況では、以下の申告書への記入が必要です。</p>
+                        <ul id="result-list"></ul>
+                        <button id="restart-wizard-btn" class="wizard-btn-secondary">もう一度診断する</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="forms" class="section">
+                <h2>5. 申告書の書き方</h2>
+                <p>主な申告書と、2025年の改正点を踏まえた書き方のポイントを、国税庁の記入例に沿って解説します。</p>
+                
+                <h3 id="form-fuyo">給与所得者の扶養控除等（異動）申告書</h3>
+                <p>扶養家族の有無にかかわらず、原則として全員が提出する書類です。<br><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/annai/1648_01.htm" target="_blank" rel="noopener noreferrer">国税庁の公式サイトで詳細を確認する</a></p>
+                <h4>【主な記入項目】</h4>
+                <ol>
+                    <li><b>申告者本人の情報：</b><br>氏名、個人番号（マイナンバー）、住所、生年月日などを記入します。</li>
+                    <li><b>源泉控除対象配偶者：</b><br>あなたと生計を一つにする配偶者で、年間の合計所得金額の見積額が<b>105万円以下</b>（給与収入のみなら160万円以下）の場合に記入します。</li>
+                    <li><b>控除対象扶養親族（16歳以上）：</b><br>配偶者以外の扶養親族で、年間の合計所得金額の見積額が<b>58万円以下</b>の場合に記入します。</li>
+                    <li><b>障害者、寡婦、ひとり親、勤労学生：</b><br>本人、同一生計配偶者、扶養親族が該当する場合にチェックを入れます。</li>
+                    <li><b>住民税に関する事項（16歳未満の扶養親族）：</b><br>所得税の控除対象ではありませんが、住民税の計算に必要なため、16歳未満の扶養親族がいる場合は必ず記入します。</li>
+                </ol>
+                <h4>【よくある間違い・注意点】</h4>
+                <ul>
+                    <li><b>16歳になる子供の申告漏れ：</b>その年に16歳になったお子様は、その年から新たに控除対象扶養親族となります。忘れずに記入しましょう。</li>
+                    <li><b>別居している親の扶養：</b>必ずしも同居している必要はありません。常に生活費や学費などを送金しており、「生計を一つにしている」状態であれば扶養親族にできます。</li>
+                    <li><b>親の年金収入：</b>扶養に入れたい親に年金収入がある場合、その収入金額だけで判断せず、公的年金等控除を差し引いた「合計所得金額」で58万円以下になるかを確認する必要があります。</li>
+                </ul>
+
+                <h3 id="form-kiso">給与所得者の基礎控除・配偶者控除等申告書</h3>
+                <p>ご自身の基礎控除と、配偶者がいる場合の配偶者控除を申告するための書類です。<br><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/annai/1648_73.htm" target="_blank" rel="noopener noreferrer">国税庁の公式サイトで詳細を確認する</a></p>
+                <h4>【主な記入項目】</h4>
+                <ol>
+                    <li><b>給与所得者の基礎控除申告書：</b><br>ご自身の本年中の「合計所得金額の見積額」を計算して記入します。給与所得以外の所得（副業など）があれば、それも合算します。</li>
+                    <li><b>給与所得者の配偶者控除等申告書：</b><br>配偶者の氏名や所得を記入します。あなた自身の所得と、配偶者の所得に応じて控除額が変わるため、双方の所得を正確に見積もることが重要です。</li>
+                </ol>
+                <h4>【よくある間違い・注意点】</h4>
+                <ul>
+                    <li><b>「合計所得金額の見積額」の計算：</b>副業での収入（売上）と所得（経費を引いた利益）は異なります。所得を正しく計算して記入しないと、控除額が間違ってしまう可能性があります。</li>
+                </ul>
+
+                <h3 id="form-hoken">給与所得者の保険料控除申告書</h3>
+                <p>生命保険や地震保険、個人で支払った社会保険料がある場合に提出します。この申告書の大きな変更はありません。<br><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/annai/1648_05.htm" target="_blank" rel="noopener noreferrer">国税庁の公式サイトで詳細を確認する</a></p>
+                <h4>【主な記入項目】</h4>
+                <ol>
+                    <li><b>生命保険料控除：</b><br>控除証明書を見ながら、「一般生命保険料」「介護医療保険料」「個人年金保険料」の区分ごとに転記し、控除額を計算します。</li>
+                    <li><b>地震保険料控除：</b><br>控除証明書に基づき記入します。</li>
+                    <li><b>社会保険料控除：</b><br>給与天引き以外にご自身で支払った国民年金や国民健康保険料の金額を記入します。</li>
+                    <li><b>小規模企業共済等掛金控除：</b><br>iDeCoの掛金などを支払っている場合に記入します。</li>
+                </ol>
+                <h4>【よくある間違い・注意点】</h4>
+                <ul>
+                    <li><b>生命保険料の申告額：</b><br>控除証明書に記載の「支払保険料額」ではなく、「（うち）申告額」や「証明額」と書かれた**剰余金や配当金を差し引いた後の金額**を転記してください。</li>
+                    <li><b style="color: #c0392b;">iDeCo(小規模企業共済等掛金控除)の対象者：</b><br>控除の対象となるのは、<b>あなたご自身が支払った掛金のみ</b>です。例えば、あなたの口座から引き落とされる形で、配偶者のiDeCo掛金を支払っていても、あなたの控除にすることはできません。</li>
+                    <li><b style="color: #27ae60;">社会保険料控除の対象者：</b><br>iDeCoとは逆に、国民年金保険料などは、<b>生計を一つにする配偶者や親族の分をあなたが支払った場合、その全額をあなたの控除にできます。</b>大学生の子供の国民年金保険料を親が支払った場合などが典型例です。</li>
+                    <li><b>個人年金保険の種類：</b><br>個人年金保険料控除が適用されるのは、「税制適格特約」が付加された契約のみです。控除証明書でどの区分に記載されているか、よく確認しましょう。</li>
+                </ul>
+            </section>
+
+            <section id="faq" class="section">
+                <h2>6. よくある質問</h2>
+                <div class="faq-item">
+                    <div class="faq-question">Q. 【2025年版】扶養家族の収入がいくらまでなら扶養に入れますか？</div>
+                    <div class="faq-answer">
+                        <p>A. 2025年から、税法上の扶養親族になるための所得要件が<b>合計所得金額58万円以下</b>に緩和されました。</p>
+                        <p>相手が給与収入のみの場合、新しい給与所得控除（最低65万円）を差し引くと、<b>年収123万円以下</b>までが対象となる計算です。この関係性を図にすると以下のようになります。</p>
+                        
+                        <div class="income-diagram">
+                            <div class="income-box">
+                                <div class="label">パート給与収入</div>
+                                <div class="amount">123万円</div>
+                            </div>
+                            <div class="income-arrow">－</div>
+                            <div class="income-box">
+                                <div class="label">給与所得控除</div>
+                                <div class="amount">65万円</div>
+                            </div>
+                            <div class="income-arrow">＝</div>
+                            <div class="income-box">
+                                <div class="label">合計所得金額</div>
+                                <div class="amount">58万円</div>
+                            </div>
+                        </div>
+
+                        <p>この「合計所得金額」が58万円以下であれば、扶養の対象となります。</p>
+                        <p><b>【入力箇所】</b><br>扶養に入れる親族の情報は「<a href="#form-fuyo">給与所得者の扶養控除等（異動）申告書</a>」に記入します。</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Q. 医療費控除は年末調整でできますか？</div>
+                    <div class="faq-answer">
+                        <p>A. いいえ、<b>医療費控除は年末調整では申告できません。</b>ご自身で確定申告を行う必要があります。</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Q. ふるさと納税（ワンストップ特例）をしましたが、何かする必要はありますか？</div>
+                    <div class="faq-answer">
+                        <p>A. 「ワンストップ特例制度」を利用し、他に確定申告の予定がなければ、<b>年末調整では特に何もする必要はありません。</b></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 MISA_課題提出. All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // FAQ toggle
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question');
+                question.addEventListener('click', () => {
+                    const answer = item.querySelector('.faq-answer');
+                    if (item.classList.contains('active')) {
+                        item.classList.remove('active');
+                        answer.style.maxHeight = '0';
+                        answer.style.padding = '0 20px';
+                    } else {
+                        // Close other open FAQs
+                        faqItems.forEach(otherItem => {
+                            if (otherItem.classList.contains('active')) {
+                                otherItem.classList.remove('active');
+                                otherItem.querySelector('.faq-answer').style.maxHeight = '0';
+                                otherItem.querySelector('.faq-answer').style.padding = '0 20px';
+                            }
+                        });
+                        item.classList.add('active');
+                        answer.style.maxHeight = answer.scrollHeight + 'px';
+                        answer.style.padding = '20px';
+                    }
+                });
+            });
+
+            // Smooth scrolling
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            // Wizard JS Logic for 2025 - CORRECTED
+            const wizardStart = document.getElementById('wizard-start');
+            const wizardQuestions = document.getElementById('wizard-questions');
+            const wizardResult = document.getElementById('wizard-result');
+            const startBtn = document.getElementById('start-wizard-btn');
+            const restartBtn = document.getElementById('restart-wizard-btn');
+            const resultList = document.getElementById('result-list');
+
+            const questions = [
+                { key: 'spouse', text: '配偶者（夫または妻）はいますか？' },
+                { key: 'dependents', text: '配偶者以外に扶養している親族はいますか？' },
+                { key: 'lifeInsurance', text: '生命保険料や地震保険料を支払っていますか？' },
+                { key: 'socialInsurance', text: '給与天引き以外で、ご自身で国民年金などを支払いましたか？' },
+                { key: 'housingLoan', text: '住宅ローン控除の対象ですか？（2年目以降）' },
+            ];
+
+            let currentQuestionIndex = 0;
+            let userAnswers = {};
+
+            function startWizard() {
+                currentQuestionIndex = 0;
+                userAnswers = {};
+                wizardStart.classList.add('hidden');
+                wizardResult.classList.add('hidden');
+                wizardQuestions.classList.remove('hidden');
+                showQuestion();
+            }
+
+            function showQuestion() {
+                if (currentQuestionIndex < questions.length) {
+                    const question = questions[currentQuestionIndex];
+                    wizardQuestions.innerHTML = `
+                        <div class="wizard-question">
+                            <p>${question.text}</p>
+                            <div class="wizard-answers">
+                                <button class="wizard-btn" data-key="${question.key}" data-answer="true">はい</button>
+                                <button class="wizard-btn-secondary" data-key="${question.key}" data-answer="false">いいえ</button>
+                            </div>
+                        </div>
+                    `;
+                    wizardQuestions.querySelector('[data-answer="true"]').addEventListener('click', () => handleAnswer(question.key, true));
+                    wizardQuestions.querySelector('[data-answer="false"]').addEventListener('click', () => handleAnswer(question.key, false));
+                } else {
+                    showResult();
+                }
+            }
+
+            function handleAnswer(key, answer) {
+                userAnswers[key] = answer;
+                currentQuestionIndex++;
+                showQuestion();
+            }
+
+            function showResult() {
+                wizardQuestions.classList.add('hidden');
+                wizardResult.classList.remove('hidden');
+                resultList.innerHTML = ''; // Clear previous results
+
+                resultList.innerHTML += `<li><b>【全員共通】</b><br>氏名や住所、新しい基礎控除の申告のために記入します。<br>→ <a href="#form-fuyo">給与所得者の扶養控除等申告書</a><br>→ <a href="#form-kiso">給与所得者の基礎控除申告書</a></li>`;
+
+                if (userAnswers.spouse) {
+                    resultList.innerHTML += `<li><b>【配偶者について】</b><br>配偶者の情報を記入し、配偶者控除を受けます。<br>→ <a href="#form-kiso">給与所得者の配偶者控除等申告書</a></li>`;
+                }
+                if (userAnswers.dependents) {
+                    resultList.innerHTML += `<li><b>【扶養親族について】</b><br>扶養している親族の情報を記入します。19歳以上23歳未満の親族は特に注意して記入してください。<br>→ <a href="#form-fuyo">給与所得者の扶養控除等（異動）申告書</a></li>`;
+                }
+                if (userAnswers.lifeInsurance) {
+                    resultList.innerHTML += `<li><b>【保険料について】</b><br>支払った保険料を記入し、控除を受けます。<br>→ <a href="#form-hoken">給与所得者の保険料控除申告書</a></li>`;
+                }
+                if (userAnswers.socialInsurance) {
+                    resultList.innerHTML += `<li><b>【社会保険料について】</b><br>ご自身で支払った国民年金などの金額を記入します。<br>→ <a href="#form-hoken">給与所得者の保険料控除申告書</a></li>`;
+                }
+                 if (userAnswers.housingLoan) {
+                    resultList.innerHTML += `<li><b>【住宅ローンについて】</b><br>住宅ローン控除の申告書を記入・提出します。<br>→ 住宅借入金等特別控除申告書</li>`;
+                }
+            }
+
+            startBtn.addEventListener('click', startWizard);
+            restartBtn.addEventListener('click', startWizard);
+        });
+    </script>
+
+</body>
+</html>
